@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заявка - RosterMaster (Admin)</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="img/logo-g.svg" alt="Logo" style="height: 2rem;">
+            </div>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="sidebar-user-card">
+                <div class="sidebar-user-avatar" id="userAvatar">A</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-role">Администратор</div>
+                    <div class="sidebar-user-id" id="userId">admin</div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-nav-title">Меню</div>
+            <a href="admin-tournaments.html" class="sidebar-nav-link">
+                <i data-lucide="trophy" class="sidebar-nav-icon"></i>
+                Турниры
+            </a>
+            <a href="admin-teams.html" class="sidebar-nav-link">
+                <i data-lucide="layout-dashboard" class="sidebar-nav-icon"></i>
+                Команды
+            </a>
+            <a href="photo-requirements.html" class="sidebar-nav-link">
+                <i data-lucide="camera" class="sidebar-nav-icon"></i>
+                Требования к фото
+            </a>
+            <a href="pdn.html" class="sidebar-nav-link">
+                <i data-lucide="shield" class="sidebar-nav-icon"></i>
+                Политика ПДн
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button onclick="handleLogout()" class="sidebar-nav-link" style="color: #FCA5A5; width: 100%; border: none; background: none; cursor: pointer;">
+                <i data-lucide="log-out" class="sidebar-nav-icon"></i>
+                Выйти
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="content-container space-y-8">
+            
+            <!-- Breadcrumbs & Tabs -->
+            <div class="flex items-center justify-between">
+                <div style="flex: 1;">
+                    <div style="font-size: 0.875rem; color: #64748B; margin-bottom: 0.25rem;">
+                        <a href="admin-teams.html" style="color: #64748B; text-decoration: none; transition: color 0.2s;">Команды</a>
+                        <span style="margin: 0 0.5rem;">/</span>
+                        <span id="teamNameBreadcrumb">...</span>
+                        <span style="margin: 0 0.5rem;">/</span>
+                        <span>Управление</span>
+                    </div>
+
+                    <!-- Tabs -->
+                    <div style="display: flex; gap: 0.5rem; background-color: #F8FAFC; padding: 0.375rem; border-radius: 1rem; width: fit-content; margin-top: 1rem; margin-bottom: 1.5rem; border: 1px solid #E2E8F0; box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.05);">
+                        <a id="playersTabLink" href="#" class="btn" style="padding: 0.625rem 1.25rem; font-size: 0.875rem; font-weight: 500; background-color: transparent; color: #64748B; border: none; text-decoration: none; border-radius: 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s;" onmouseover="this.style.color='#4F46E5'; this.style.backgroundColor='#EEF2FF';" onmouseout="this.style.color='#64748B'; this.style.backgroundColor='transparent';">
+                            <i data-lucide="users" style="width: 1rem; height: 1rem;"></i>
+                            База игроков
+                        </a>
+                        <a href="#" class="btn" style="padding: 0.625rem 1.25rem; font-size: 0.875rem; font-weight: 600; background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%); color: white; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.3), 0 2px 4px -1px rgba(79, 70, 229, 0.2); text-decoration: none; border-radius: 0.75rem; display: inline-flex; align-items: center; gap: 0.5rem; transition: all 0.2s;">
+                            <i data-lucide="clipboard-list" style="width: 1rem; height: 1rem;"></i>
+                            Заявка на турнир
+                        </a>
+                    </div>
+
+                    <h1 style="font-size: 1.875rem; font-weight: 700; color: #0F172A; letter-spacing: -0.025em; margin: 0;" id="teamNameHeader">...</h1>
+                    <p style="color: #64748B; margin-top: 0.25rem; font-size: 1rem;">Заявка на турнир</p>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button onclick="exportCSV()" class="btn btn-secondary">
+                        <i data-lucide="download" style="width: 1rem; height: 1rem;"></i>
+                        CSV
+                    </button>
+                </div>
+            </div>
+
+            <!-- Layout: Sidebar + Grid -->
+            <div style="display: flex; gap: 1.5rem; flex-wrap: wrap;">
+                
+                <!-- Filter Sidebar -->
+                <div class="card card-no-padding" style="width: 18rem; flex-shrink: 0; height: fit-content;">
+                    <div style="padding: 1rem; border-bottom: 1px solid #F1F5F9;">
+                        <div style="position: relative;">
+                            <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 0.75rem; width: 1rem; height: 1rem; color: #94A3B8;"></i>
+                            <input 
+                                type="text" 
+                                id="searchInput"
+                                placeholder="Быстрый поиск..."
+                                style="width: 100%; padding: 0.5rem 0.5rem 0.5rem 2.25rem; background-color: #F8FAFC; border: none; border-radius: 0.5rem; font-size: 0.875rem; font-family: 'Montserrat', sans-serif;"
+                                oninput="filterItems()"
+                            >
+                        </div>
+                    </div>
+                    <div style="padding: 0.5rem;">
+                        <button onclick="setFilter('all')" id="filterAll" class="btn w-full" style="justify-content: space-between; background-color: #EEF2FF; color: #4F46E5; margin-bottom: 0.25rem;">
+                            <span>Все игроки</span>
+                            <div style="width: 0.375rem; height: 0.375rem; border-radius: 9999px; background-color: #4F46E5;"></div>
+                        </button>
+                        <button onclick="setFilter('confirmed')" id="filterConfirmed" class="btn w-full" style="justify-content: space-between; background-color: transparent; color: #64748B; border: none; margin-bottom: 0.25rem;">
+                            <span>Подтвержденные</span>
+                        </button>
+                        <button onclick="setFilter('unconfirmed')" id="filterUnconfirmed" class="btn w-full" style="justify-content: space-between; background-color: transparent; color: #64748B; border: none;">
+                            <span>На проверке</span>
+                        </button>
+                    </div>
+                    <div style="padding: 1rem; border-top: 1px solid #F1F5F9; background-color: #F8FAFC;">
+                        <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.875rem; color: #64748B;">
+                            <i data-lucide="users" style="width: 1rem; height: 1rem;"></i>
+                            <span>Всего в заявке: <strong style="color: #1E293B;" id="totalCount">0</strong></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Grid -->
+                <div style="flex: 1; min-width: 0;">
+                    <div id="rosterGrid" class="grid grid-cols-2 gap-5">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Print Preview Modal (same as team-roster.html) -->
+    <div id="printModal" class="modal-overlay" onclick="if(event.target === this) closePrintModal()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Печать бейджа</h3>
+                <button class="modal-close" onclick="closePrintModal()">
+                    <i data-lucide="x" style="width: 1.25rem; height: 1.25rem;"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div style="display: flex; flex-direction: column; align-items: center;">
+                    <div id="badgePreview" style="border: 1px solid #E2E8F0; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1); margin-bottom: 2rem; background: white; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; width: 340px; height: 226px; border-radius: 0.75rem;">
+                    </div>
+                    <div style="display: flex; gap: 0.75rem; width: 100%; justify-content: flex-end; border-top: 1px solid #F1F5F9; padding-top: 1.25rem;">
+                        <button onclick="closePrintModal()" class="btn btn-ghost">Закрыть</button>
+                        <button onclick="printSingle()" class="btn btn-primary">
+                            <i data-lucide="printer" style="width: 1rem; height: 1rem;"></i>
+                            Отправить на печать
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="js/app.js"></script>
+    <script>
+        const session = auth.requireAuth([Role.ADMIN]);
+        if (!session) throw new Error('Unauthorized');
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const teamId = urlParams.get('teamId');
+        if (!teamId) {
+            UI.showToast('ID команды не указан', 'error');
+            setTimeout(() => window.location.href = 'admin-teams.html', 1500);
+            throw new Error('No teamId');
+        }
+
+        storage.markTeamSeen(session.userId, teamId);
+
+        document.getElementById('playersTabLink').href = `admin-team-players.html?teamId=${teamId}`;
+        document.getElementById('userId').textContent = session.userId;
+        document.getElementById('userAvatar').textContent = session.userId.charAt(0).toUpperCase();
+
+        const teamInfo = storage.getTeam(teamId);
+
+        // Set team name in breadcrumb and header
+        if (teamInfo) {
+            document.getElementById('teamNameBreadcrumb').textContent = teamInfo.name;
+            document.getElementById('teamNameHeader').textContent = teamInfo.name;
+        }
+
+        let items = [];
+        let currentFilter = 'all';
+        let currentSearch = '';
+        let currentPrintItem = null;
+
+        function loadRoster() {
+            items = storage.getRosterItems(teamId, session.userId);
+            updateTotal();
+            renderRoster();
+        }
+
+        function updateTotal() {
+            document.getElementById('totalCount').textContent = items.length;
+        }
+
+        function renderRoster() {
+            const filtered = items
+                .filter(i => {
+                    if (currentFilter === 'confirmed') return i.isConfirmed;
+                    if (currentFilter === 'unconfirmed') return !i.isConfirmed;
+                    return true;
+                })
+                .filter(i => i.player.fullName.toLowerCase().includes(currentSearch.toLowerCase()));
+
+            const grid = document.getElementById('rosterGrid');
+            
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 5rem; background: white; border-radius: 1rem; border: 2px dashed #CBD5E1;">
+                        <p style="color: #64748B;">В данном списке игроков не найдено.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(item => {
+                const isComplete = item.player.fullName && item.player.birthDate && item.player.photoCroppedDataUrl;
+                const hasChanges = item.changes && item.changes.hasChanges;
+                const isNew = item.changes && item.changes.isNew;
+                const changedFields = item.changes && item.changes.changedFields || [];
+                
+                // Определяем стили для подсветки изменений
+                const cardBorderStyle = hasChanges ? 'border: 2px solid #F59E0B; background-color: #FFFBEB;' : 'border: 1px solid #E2E8F0;';
+                const cardBoxShadow = hasChanges ? 'box-shadow: 0 4px 6px -1px rgba(245, 158, 11, 0.2);' : '';
+                
+                // Функция для получения текста изменений
+                const getChangeLabels = () => {
+                    const labels = [];
+                    if (isNew) labels.push('Новый игрок');
+                    if (changedFields.includes('fullName')) labels.push('ФИО изменено');
+                    if (changedFields.includes('birthDate')) labels.push('Дата рождения изменена');
+                    if (changedFields.includes('photoCroppedDataUrl')) labels.push('Фото обновлено');
+                    return labels;
+                };
+                
+                const changeLabels = getChangeLabels();
+                
+                return `
+                    <div class="card card-padding" style="position: relative; display: flex; flex-direction: column; height: 100%; ${cardBorderStyle} ${cardBoxShadow}">
+                        ${hasChanges ? `
+                            <div style="position: absolute; top: 0.75rem; right: 0.75rem; z-index: 10;">
+                                <div style="display: inline-flex; align-items: center; gap: 0.25rem; padding: 0.25rem 0.5rem; background: linear-gradient(135deg, #F59E0B 0%, #FBBF24 100%); color: white; border-radius: 9999px; font-size: 0.625rem; font-weight: 600; box-shadow: 0 2px 4px -1px rgba(245, 158, 11, 0.4);">
+                                    <i data-lucide="bell" style="width: 0.75rem; height: 0.75rem;"></i>
+                                    <span>Обновлено</span>
+                                </div>
+                            </div>
+                        ` : ''}
+                        <div style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1rem; ${hasChanges ? 'padding-top: 0.5rem;' : ''}">
+                            <div style="display: flex; gap: 1rem;">
+                                <div style="width: 3.5rem; height: 3.5rem; flex-shrink: 0;">
+                                    ${item.player.photoCroppedDataUrl ? 
+                                        `<img src="${item.player.photoCroppedDataUrl}" style="width: 3.5rem; height: 3.5rem; border-radius: 9999px; object-fit: cover; border: 2px solid #F1F5F9; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">` :
+                                        `<div style="width: 3.5rem; height: 3.5rem; border-radius: 9999px; background-color: #FEF3C7; display: flex; align-items: center; justify-content: center; color: #F59E0B; border: 2px solid #FDE68A;">
+                                            <i data-lucide="alert-triangle" style="width: 1.5rem; height: 1.5rem;"></i>
+                                        </div>`
+                                    }
+                                </div>
+                                <div style="flex: 1; min-width: 0;">
+                                    <h3 style="font-weight: 700; color: #0F172A; line-height: 1.2; margin-bottom: 0.25rem;" title="${item.player.fullName}">${item.player.fullName}</h3>
+                                    <p style="font-size: 0.75rem; font-weight: 500; color: #94A3B8; margin-bottom: 0.125rem;">${item.player.birthDate}</p>
+                                    ${item.player.employmentDate ? `<p style="font-size: 0.75rem; font-weight: 500; color: #94A3B8; margin-bottom: 0.5rem;">Трудоустройство: ${item.player.employmentDate}</p>` : '<p style="margin-bottom: 0.5rem;"></p>'}
+                                    ${changeLabels.length > 0 ? `
+                                        <div style="display: flex; flex-wrap: wrap; gap: 0.25rem; margin-top: 0.25rem;">
+                                            ${changeLabels.map(label => `
+                                                <span style="display: inline-block; padding: 0.125rem 0.375rem; background-color: #FEF3C7; color: #92400E; border: 1px solid #FDE68A; border-radius: 0.25rem; font-size: 0.625rem; font-weight: 600;">
+                                                    ${label}
+                                                </span>
+                                            `).join('')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                            <div style="flex-shrink: 0;">
+                                ${item.isConfirmed ? 
+                                    '<i data-lucide="check-circle" style="width: 1.25rem; height: 1.25rem; color: #10B981;"></i>' : 
+                                    '<i data-lucide="check-circle" style="width: 1.25rem; height: 1.25rem; color: #E2E8F0;"></i>'
+                                }
+                            </div>
+                        </div>
+                        
+                        <div style="margin-bottom: 1rem; flex-grow: 1;">
+                            ${item.isConfirmed ? 
+                                '<span class="badge badge-success">Допущен к играм</span>' : 
+                                '<span class="badge badge-warning">Ожидает проверки</span>'
+                            }
+                            ${!isComplete && !item.isConfirmed ? 
+                                '<div style="margin-top: 0.5rem; font-size: 0.75rem; color: #DC2626; background-color: #FEF2F2; padding: 0.25rem 0.5rem; border-radius: 0.375rem; display: inline-block;">Нет фото</div>' : 
+                                ''
+                            }
+                            ${!item.player.employmentDate ? 
+                                '<div style="margin-top: 0.5rem; font-size: 0.75rem; color: #DC2626; background-color: #FEF2F2; padding: 0.25rem 0.5rem; border-radius: 0.375rem; display: inline-block;">Нет даты трудоустройства</div>' : 
+                                ''
+                            }
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid #F1F5F9; margin-top: auto;">
+                            <button onclick="toggleConfirm('${item.id}', ${!isComplete}, ${item.isConfirmed})" class="btn ${item.isConfirmed ? 'btn-unconfirm' : 'btn-primary'}" style="font-size: 0.75rem; padding: 0.5rem; height: 2.25rem; ${!isComplete && !item.isConfirmed ? 'opacity: 0.5; cursor: not-allowed;' : ''}" ${!isComplete && !item.isConfirmed ? 'disabled' : ''}>
+                                ${item.isConfirmed ? '<i data-lucide="x-circle" style="width: 0.875rem; height: 0.875rem; margin-right: 0.375rem;"></i>Отменить' : '<i data-lucide="check" style="width: 0.875rem; height: 0.875rem; margin-right: 0.375rem;"></i>Подтвердить'}
+                            </button>
+                            
+                            <div style="display: flex; justify-content: flex-end; gap: 0.25rem;">
+                                ${item.isConfirmed ? `
+                                    <button onclick="openPrintModal('${item.id}')" class="btn" style="padding: 0.625rem; background: transparent; color: #94A3B8; border: none; min-width: 2.5rem; min-height: 2.5rem;" title="Печать">
+                                        <i data-lucide="printer" style="width: 1.25rem; height: 1.25rem;"></i>
+                                    </button>
+                                ` : ''}
+                                <button onclick="removeFromRoster('${item.id}')" class="btn" style="padding: 0.625rem; background: transparent; color: #94A3B8; border: none; min-width: 2.5rem; min-height: 2.5rem;" title="Убрать">
+                                    <i data-lucide="x-circle" style="width: 1.25rem; height: 1.25rem;"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function setFilter(filter) {
+            currentFilter = filter;
+            
+            const filters = { all: 'filterAll', confirmed: 'filterConfirmed', unconfirmed: 'filterUnconfirmed' };
+            Object.keys(filters).forEach(key => {
+                const btn = document.getElementById(filters[key]);
+                if (key === filter) {
+                    btn.style.backgroundColor = '#EEF2FF';
+                    btn.style.color = '#4F46E5';
+                    btn.innerHTML = btn.innerHTML.replace('</span>', '</span><div style="width: 0.375rem; height: 0.375rem; border-radius: 9999px; background-color: #4F46E5;"></div>');
+                } else {
+                    btn.style.backgroundColor = 'transparent';
+                    btn.style.color = '#64748B';
+                    btn.innerHTML = btn.innerHTML.split('<div')[0] + '</span>';
+                }
+            });
+
+            renderRoster();
+        }
+
+        function filterItems() {
+            currentSearch = document.getElementById('searchInput').value;
+            renderRoster();
+        }
+
+        function toggleConfirm(itemId, isNotComplete, isCurrentlyConfirmed) {
+            if (isNotComplete && !isCurrentlyConfirmed) return;
+
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            storage.toggleRosterConfirm(teamId, itemId, !isCurrentlyConfirmed);
+            UI.showToast(isCurrentlyConfirmed ? 'Подтверждение снято' : 'Игрок подтвержден', 'info');
+            loadRoster();
+        }
+
+        async function removeFromRoster(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+
+            if (await UI.confirm(`Убрать ${item.player.fullName} из заявки?`)) {
+                storage.removeFromRoster(teamId, item.player.id);
+                UI.showToast('Убран из заявки', 'info');
+                loadRoster();
+            }
+        }
+
+        function openPrintModal(itemId) {
+            const item = items.find(i => i.id === itemId);
+            if (!item) return;
+            
+            currentPrintItem = item;
+            
+            const preview = document.getElementById('badgePreview');
+            preview.innerHTML = `
+                <div style="position: absolute; inset: 0; opacity: 0.03; pointer-events: none; display: flex; align-items: center; justify-content: center;">
+                    <span style="font-size: 3.75rem; font-weight: 900; transform: rotate(45deg); color: #0F172A;">ACCRED</span>
+                </div>
+                <div style="position: absolute; top: 0; left: 0; bottom: 0; width: 1.5rem; background-color: #4F46E5;"></div>
+                <div style="display: flex; align-items: center; width: 100%; padding-left: 3rem; padding-right: 1.5rem; gap: 1.25rem; position: relative; z-index: 10;">
+                    <img src="${item.player.photoCroppedDataUrl}" style="width: 6rem; height: 6rem; border-radius: 9999px; object-fit: cover; border: 4px solid #F8FAFC; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+                    <div style="text-align: left;">
+                        <div style="font-size: 0.625rem; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 0.25rem; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${teamInfo?.name || 'Команда'}</div>
+                        <h2 style="font-size: 1.25rem; font-weight: 700; color: #0F172A; line-height: 1.2; margin-bottom: 0.25rem; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${item.player.fullName}</h2>
+                        <p style="color: #64748B; font-weight: 500; font-size: 0.875rem; margin-bottom: 0.125rem;">${item.player.birthDate}</p>
+                        ${item.player.employmentDate ? `<p style="color: #64748B; font-weight: 500; font-size: 0.75rem; margin-bottom: 0.75rem;">Трудоустройство: ${item.player.employmentDate}</p>` : '<p style="margin-bottom: 0.75rem;"></p>'}
+                        <span style="display: inline-block; padding: 0.125rem 0.5rem; background-color: #EEF2FF; color: #4F46E5; font-size: 0.625rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; border-radius: 0.25rem;">Игрок</span>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('printModal').classList.add('active');
+            lucide.createIcons();
+        }
+
+        function closePrintModal() {
+            document.getElementById('printModal').classList.remove('active');
+            currentPrintItem = null;
+        }
+
+        function printSingle() {
+            if (!currentPrintItem) return;
+            window.open(`print-badges.html?teamId=${teamId}&playerId=${currentPrintItem.player.id}`, '_blank');
+        }
+
+        function openPrintBatch() {
+            window.open(`print-badges.html?teamId=${teamId}&mode=confirmed`, '_blank');
+        }
+
+        function exportCSV() {
+            if (items.length === 0) return;
+            const headers = ['fullName', 'birthDate', 'employmentDate', 'confirmed'];
+            const rows = items.map(i => [
+                i.player.fullName,
+                i.player.birthDate,
+                i.player.employmentDate || '',
+                i.isConfirmed ? 'yes' : 'no'
+            ].join(','));
+            
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
+            const link = document.createElement("a");
+            link.setAttribute("href", encodeURI(csvContent));
+            link.setAttribute("download", `roster_${teamId}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function handleLogout() {
+            auth.logout();
+        }
+
+        lucide.createIcons();
+        loadRoster();
+    </script>
+</body>
+</html>
+

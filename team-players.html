@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>База игроков - RosterMaster</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="img/logo-g.svg" alt="Logo" style="height: 2rem;">
+            </div>
+        </div>
+
+        <div class="sidebar-user">
+            <div class="sidebar-user-card">
+                <div class="sidebar-user-avatar" id="userAvatar">K</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-role">Команда</div>
+                    <div class="sidebar-user-id" id="userId">team</div>
+                </div>
+            </div>
+        </div>
+
+        <nav class="sidebar-nav">
+            <div class="sidebar-nav-title">Меню</div>
+            <a href="team-players.html" class="sidebar-nav-link active">
+                <i data-lucide="users" class="sidebar-nav-icon"></i>
+                Игроки
+            </a>
+            <a href="team-roster.html" class="sidebar-nav-link">
+                <i data-lucide="clipboard-list" class="sidebar-nav-icon"></i>
+                Заявка
+            </a>
+            <a href="photo-requirements.html" class="sidebar-nav-link">
+                <i data-lucide="camera" class="sidebar-nav-icon"></i>
+                Требования к фото
+            </a>
+            <a href="pdn.html" class="sidebar-nav-link">
+                <i data-lucide="shield" class="sidebar-nav-icon"></i>
+                Политика ПДн
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button onclick="handleLogout()" class="sidebar-nav-link" style="color: #FCA5A5; width: 100%; border: none; background: none; cursor: pointer;">
+                <i data-lucide="log-out" class="sidebar-nav-icon"></i>
+                Выйти
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="content-container space-y-8">
+            
+            <!-- Header -->
+            <div>
+                <h1 style="font-size: 1.875rem; font-weight: 800; color: #0F172A; letter-spacing: -0.025em; margin: 0;">База игроков</h1>
+                <p style="color: #64748B; margin-top: 0.25rem;">Управление составом и документами</p>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-3 gap-6">
+                <div class="stat-card stat-card-bg-1">
+                    <div style="position: absolute; right: 0; top: 0; width: 8rem; height: 8rem; background: white; opacity: 0.1; border-radius: 9999px; filter: blur(2rem); margin: -2.5rem -2.5rem 0 0;"></div>
+                    <div class="stat-card-content">
+                        <div>
+                            <div class="stat-card-label">Всего в базе</div>
+                            <div class="stat-card-value">
+                                <div class="stat-card-number" id="statTotal">0</div>
+                                <span class="stat-card-suffix">чел.</span>
+                            </div>
+                        </div>
+                        <div class="stat-card-icon">
+                            <i data-lucide="users" style="width: 1.5rem; height: 1.5rem; color: white;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-card-bg-2">
+                    <div style="position: absolute; right: 0; top: 0; width: 8rem; height: 8rem; background: white; opacity: 0.1; border-radius: 9999px; filter: blur(2rem); margin: -2.5rem -2.5rem 0 0;"></div>
+                    <div class="stat-card-content">
+                        <div>
+                            <div class="stat-card-label">Добавлено в заявку</div>
+                            <div class="stat-card-value">
+                                <div class="stat-card-number" id="statInRoster">0</div>
+                                <span class="stat-card-suffix">игр.</span>
+                            </div>
+                        </div>
+                        <div class="stat-card-icon">
+                            <i data-lucide="clipboard-list" style="width: 1.5rem; height: 1.5rem; color: white;"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card stat-card-bg-3">
+                    <div style="position: absolute; right: 0; top: 0; width: 8rem; height: 8rem; background: white; opacity: 0.1; border-radius: 9999px; filter: blur(2rem); margin: -2.5rem -2.5rem 0 0;"></div>
+                    <div class="stat-card-content">
+                        <div>
+                            <div class="stat-card-label">Подтверждено</div>
+                            <div class="stat-card-value">
+                                <div class="stat-card-number" id="statConfirmed">0</div>
+                                <span class="stat-card-suffix">готов</span>
+                            </div>
+                        </div>
+                        <div class="stat-card-icon">
+                            <i data-lucide="check-circle" style="width: 1.5rem; height: 1.5rem; color: white;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Toolbar -->
+            <div class="card" style="padding: 0.5rem; display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                <div style="position: relative; flex: 1; min-width: 250px;">
+                    <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 0.75rem; width: 1.25rem; height: 1.25rem; color: #94A3B8;"></i>
+                    <input 
+                        type="text" 
+                        id="searchInput"
+                        placeholder="Поиск по фамилии..."
+                        style="width: 100%; padding: 0.625rem 0.625rem 0.625rem 2.5rem; background-color: #F8FAFC; border: none; border-radius: 0.75rem; font-size: 0.875rem; font-weight: 500; color: #1E293B; font-family: 'Montserrat', sans-serif;"
+                        oninput="filterPlayers()"
+                    >
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button onclick="exportCSV()" class="btn btn-secondary">
+                        <i data-lucide="download" style="width: 1rem; height: 1rem;"></i>
+                        CSV
+                    </button>
+                    <button onclick="openPlayerModal()" class="btn btn-primary" style="box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);">
+                        <i data-lucide="plus" style="width: 1rem; height: 1rem;"></i>
+                        Добавить
+                    </button>
+                </div>
+            </div>
+
+            <!-- Players Grid -->
+            <div id="playersContainer" class="grid grid-cols-1 gap-4">
+                <!-- Will be populated by JS -->
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Player Modal -->
+    <div id="playerModal" class="modal-overlay" onclick="if(event.target === this) closePlayerModal()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title" id="modalTitle">Новый игрок</h3>
+                <button class="modal-close" onclick="closePlayerModal()">
+                    <i data-lucide="x" style="width: 1.25rem; height: 1.25rem;"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div id="formSection">
+                    <form id="playerForm" class="space-y-4">
+                        <div class="input-group">
+                            <label class="input-label">ФИО</label>
+                            <input type="text" id="playerName" class="input-field" placeholder="Иванов Иван Иванович" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Дата рождения</label>
+                            <input type="date" id="playerBirthDate" class="input-field" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Дата трудоустройства в структуру Правительства Москвы</label>
+                            <input type="date" id="playerEmploymentDate" class="input-field">
+                        </div>
+
+                        <!-- Photo Section -->
+                        <div style="padding-top: 0.5rem;">
+                            <label class="input-label">Фотография (для заявки)</label>
+                            <div style="display: flex; align-items: center; gap: 1rem; padding: 1rem; border: 2px dashed #CBD5E1; border-radius: 0.75rem; background-color: #F8FAFC;">
+                                <div id="photoPreview" style="width: 5rem; height: 5rem; border-radius: 9999px; background-color: #E2E8F0; display: flex; align-items: center; justify-content: center; color: #94A3B8; border: 2px solid white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+                                    <i data-lucide="user-check" style="width: 2rem; height: 2rem;"></i>
+                                </div>
+                                <div>
+                                    <label class="btn btn-secondary" style="cursor: pointer;">
+                                        <i data-lucide="upload" style="width: 1rem; height: 1rem;"></i>
+                                        <span id="photoButtonText">Загрузить фото</span>
+                                        <input type="file" id="photoInput" style="display: none;" accept="image/png, image/jpeg">
+                                    </label>
+                                    <p style="font-size: 0.75rem; color: #94A3B8; margin-top: 0.5rem;">JPG или PNG. Будет обрезано 1:1.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Workbook Section -->
+                        <div style="padding-top: 0.5rem;">
+                            <label class="input-label">Документы</label>
+                            <div style="display: flex; align-items: center; justify-content: space-between; padding: 1rem; border: 1px solid #E2E8F0; border-radius: 0.75rem; background: white;">
+                                <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                    <div id="workbookIcon" style="padding: 0.5rem; border-radius: 0.5rem; background-color: #F1F5F9; color: #94A3B8;">
+                                        <i data-lucide="clipboard-list" style="width: 1.25rem; height: 1.25rem;"></i>
+                                    </div>
+                                    <span style="font-size: 0.875rem; color: #475569;" id="workbookStatus">Анкета не загружена</span>
+                                </div>
+                                <label style="cursor: pointer; color: #4F46E5; font-size: 0.875rem; font-weight: 500;">
+                                    <span id="workbookButtonText">Загрузить</span>
+                                    <input type="file" id="workbookInput" style="display: none;" accept="image/*, application/pdf">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid #F1F5F9;">
+                            <button type="button" onclick="closePlayerModal()" class="btn btn-ghost">Отмена</button>
+                            <button type="submit" class="btn btn-primary">Сохранить</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Cropper Section -->
+                <div id="cropperSection" class="hidden">
+                    <div style="height: 20rem; background-color: #0F172A; border-radius: 0.75rem; overflow: hidden; position: relative;">
+                        <img id="cropImage" style="max-width: 100%; max-height: 100%;">
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem; margin-top: 1rem;">
+                        <span style="font-size: 0.875rem; color: #64748B;">Выделите область лица</span>
+                        <div style="display: flex; gap: 0.75rem;">
+                            <button onclick="cancelCrop()" class="btn btn-ghost">Отмена</button>
+                            <button onclick="performCrop()" class="btn btn-primary">
+                                <i data-lucide="crop" style="width: 1rem; height: 1rem;"></i>
+                                Обрезать
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        // Auth check
+        const session = auth.requireAuth([Role.TEAM]);
+        if (!session) throw new Error('Unauthorized');
+
+        const teamId = session.teamId;
+        const teamInfo = storage.getTeam(teamId);
+        
+        document.getElementById('userId').textContent = teamInfo ? teamInfo.name : session.userId;
+        
+        // Display team logo if available, otherwise show first letter
+        const userAvatar = document.getElementById('userAvatar');
+        if (teamInfo && teamInfo.logoDataUrl) {
+            userAvatar.innerHTML = `<img src="${teamInfo.logoDataUrl}" style="width: 100%; height: 100%; object-fit: cover; border-radius: 9999px;">`;
+        } else {
+            userAvatar.textContent = session.userId.charAt(0).toUpperCase();
+        }
+
+        let players = [];
+        let currentPlayer = null;
+        let cropper = null;
+        let photoData = { original: '', cropped: '', workbook: '' };
+
+        function loadPlayers() {
+            players = storage.getPlayers(teamId);
+            updateStats();
+            renderPlayers(players);
+        }
+
+        function updateStats() {
+            document.getElementById('statTotal').textContent = players.length;
+            document.getElementById('statInRoster').textContent = players.filter(p => p.inRoster).length;
+            document.getElementById('statConfirmed').textContent = players.filter(p => p.isConfirmed).length;
+        }
+
+        function renderPlayers(playersToRender) {
+            const container = document.getElementById('playersContainer');
+            
+            if (playersToRender.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 4rem; background: white; border-radius: 1rem; border: 2px dashed #CBD5E1;">
+                        <div style="display: inline-flex; padding: 1rem; background-color: #F8FAFC; border-radius: 9999px; margin-bottom: 1rem;">
+                            <i data-lucide="user-check" style="width: 2rem; height: 2rem; color: #94A3B8;"></i>
+                        </div>
+                        <h3 style="font-size: 1.125rem; font-weight: 500; color: #0F172A; margin-bottom: 0.5rem;">Список пуст</h3>
+                        <p style="color: #64748B; max-width: 20rem; margin: 0 auto 1.5rem;">Добавьте игроков, чтобы начать формировать заявку команды.</p>
+                        <button onclick="openPlayerModal()" class="btn btn-primary">
+                            <i data-lucide="plus" style="width: 1rem; height: 1rem;"></i>
+                            Добавить первого игрока
+                        </button>
+                    </div>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = playersToRender.map(player => {
+                // Проверяем, заполнены ли все обязательные поля
+                const isComplete = player.fullName && player.birthDate && player.photoCroppedDataUrl && player.employmentDate;
+                const canAddToRoster = player.inRoster || isComplete;
+                const disabledStyle = !canAddToRoster ? 'opacity: 0.5; cursor: not-allowed;' : '';
+                
+                return `
+                <div class="card card-padding" style="display: flex; align-items: center; gap: 1rem;">
+                    <div style="width: 3.5rem; height: 3.5rem; flex-shrink: 0;">
+                        ${player.photoCroppedDataUrl ? 
+                            `<img src="${player.photoCroppedDataUrl}" style="width: 3.5rem; height: 3.5rem; border-radius: 9999px; object-fit: cover; border: 2px solid white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">` :
+                            `<div style="width: 3.5rem; height: 3.5rem; border-radius: 9999px; background-color: #F1F5F9; display: flex; align-items: center; justify-content: center; color: #94A3B8; border: 2px solid white; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);">
+                                <i data-lucide="user-check" style="width: 1.5rem; height: 1.5rem;"></i>
+                            </div>`
+                        }
+                    </div>
+                    <div style="flex: 1; min-width: 0;">
+                        <div style="font-weight: 700; color: #0F172A; margin-bottom: 0.25rem;">${player.fullName}</div>
+                        <div style="font-size: 0.875rem; color: #64748B; margin-bottom: 0.125rem;">${player.birthDate}</div>
+                        ${player.employmentDate ? `<div style="font-size: 0.875rem; color: #64748B;">Трудоустройство: ${player.employmentDate}</div>` : ''}
+                        <div style="display: flex; gap: 0.5rem; margin-top: 0.5rem; flex-wrap: wrap;">
+                            ${player.inRoster ? '<span class="badge badge-info">В заявке</span>' : ''}
+                            ${player.isConfirmed ? '<span class="badge badge-success">Подтвержден</span>' : ''}
+                            ${!player.photoCroppedDataUrl ? '<span class="badge badge-danger">Нет фото</span>' : ''}
+                            ${!player.employmentDate ? '<span class="badge badge-danger">Нет даты трудоустройства</span>' : ''}
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 0.5rem; flex-shrink: 0;">
+                        ${!canAddToRoster ? 
+                            `<button onclick="toggleRoster('${player.id}')" class="btn ${player.inRoster ? 'btn-secondary' : 'btn-primary'}" style="font-size: 0.75rem; padding: 0.5rem 0.75rem; ${disabledStyle}" disabled>
+                                ${player.inRoster ? 'Убрать' : '+ В заявку'}
+                            </button>` :
+                            `<button onclick="toggleRoster('${player.id}')" class="btn ${player.inRoster ? 'btn-secondary' : 'btn-primary'}" style="font-size: 0.75rem; padding: 0.5rem 0.75rem;">
+                                ${player.inRoster ? 'Убрать' : '+ В заявку'}
+                            </button>`
+                        }
+                        <button onclick="editPlayer('${player.id}')" class="btn" style="padding: 0.5rem; background-color: #EEF2FF; color: #4F46E5; border: none;">
+                            <i data-lucide="edit-2" style="width: 1rem; height: 1rem;"></i>
+                        </button>
+                        <button onclick="deletePlayer('${player.id}')" class="btn" style="padding: 0.5rem; background-color: transparent; color: #94A3B8; border: none;">
+                            <i data-lucide="trash-2" style="width: 1rem; height: 1rem;"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            }).join('');
+            
+            lucide.createIcons();
+        }
+
+        function filterPlayers() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = players.filter(p => p.fullName.toLowerCase().includes(search));
+            renderPlayers(filtered);
+        }
+
+        function openPlayerModal(player = null) {
+            currentPlayer = player;
+            document.getElementById('modalTitle').textContent = player ? 'Редактировать игрока' : 'Новый игрок';
+            
+            if (player) {
+                document.getElementById('playerName').value = player.fullName;
+                document.getElementById('playerBirthDate').value = player.birthDate;
+                document.getElementById('playerEmploymentDate').value = player.employmentDate || '';
+                photoData.original = player.photoOriginalDataUrl || '';
+                photoData.cropped = player.photoCroppedDataUrl || '';
+                photoData.workbook = player.workbookDataUrl || '';
+                
+                if (player.photoCroppedDataUrl) {
+                    document.getElementById('photoPreview').innerHTML = `<img src="${player.photoCroppedDataUrl}" style="width: 100%; height: 100%; border-radius: 9999px; object-fit: cover;">`;
+                    document.getElementById('photoButtonText').textContent = 'Изменить фото';
+                }
+                
+                if (player.workbookDataUrl) {
+                    document.getElementById('workbookIcon').style.backgroundColor = '#D1FAE5';
+                    document.getElementById('workbookIcon').style.color = '#047857';
+                    document.getElementById('workbookStatus').textContent = 'Анкета загружена';
+                    document.getElementById('workbookButtonText').textContent = 'Заменить';
+                }
+            } else {
+                document.getElementById('playerForm').reset();
+                photoData = { original: '', cropped: '', workbook: '' };
+                document.getElementById('photoPreview').innerHTML = '<i data-lucide="user-check" style="width: 2rem; height: 2rem;"></i>';
+                document.getElementById('photoButtonText').textContent = 'Загрузить фото';
+                document.getElementById('workbookIcon').style.backgroundColor = '#F1F5F9';
+                document.getElementById('workbookIcon').style.color = '#94A3B8';
+                document.getElementById('workbookStatus').textContent = 'Анкета не загружена';
+                document.getElementById('workbookButtonText').textContent = 'Загрузить';
+            }
+            
+            document.getElementById('playerModal').classList.add('active');
+            lucide.createIcons();
+        }
+
+        function closePlayerModal() {
+            document.getElementById('playerModal').classList.remove('active');
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+            document.getElementById('formSection').classList.remove('hidden');
+            document.getElementById('cropperSection').classList.add('hidden');
+        }
+
+        function editPlayer(id) {
+            const player = players.find(p => p.id === id);
+            if (player) openPlayerModal(player);
+        }
+
+        async function deletePlayer(id) {
+            if (await UI.confirm('Вы уверены, что хотите удалить игрока? Он также будет убран из заявки.')) {
+                storage.deletePlayer(id);
+                UI.showToast('Игрок удален', 'info');
+                loadPlayers();
+            }
+        }
+
+        async function toggleRoster(id) {
+            const player = players.find(p => p.id === id);
+            if (!player) return;
+            
+            if (player.inRoster) {
+                if (await UI.confirm('Убрать игрока из заявки?')) {
+                    storage.removeFromRoster(teamId, id);
+                    UI.showToast('Убран из заявки', 'info');
+                }
+            } else {
+                // Проверяем, заполнены ли все обязательные поля
+                const isComplete = player.fullName && player.birthDate && player.photoCroppedDataUrl && player.employmentDate;
+                if (!isComplete) {
+                    UI.showToast('Заполните все обязательные поля: ФИО, Дата рождения, Фото, Дата трудоустройства', 'error');
+                    return;
+                }
+                storage.addToRoster(teamId, id);
+                UI.showToast('Добавлен в заявку', 'success');
+            }
+            loadPlayers();
+        }
+
+        function exportCSV() {
+            if (players.length === 0) return;
+            const headers = ['fullName', 'birthDate', 'employmentDate', 'inRoster', 'confirmed', 'hasPhoto'];
+            const rows = players.map(p => [
+                p.fullName,
+                p.birthDate,
+                p.employmentDate || '',
+                p.inRoster ? 'yes' : 'no',
+                p.isConfirmed ? 'yes' : 'no',
+                p.photoCroppedDataUrl ? 'yes' : 'no'
+            ].join(','));
+            
+            const csvContent = "data:text/csv;charset=utf-8," + [headers.join(','), ...rows].join('\n');
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `players_export_${teamId}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // Photo handling
+        document.getElementById('photoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                photoData.original = event.target.result;
+                document.getElementById('cropImage').src = event.target.result;
+                document.getElementById('formSection').classList.add('hidden');
+                document.getElementById('cropperSection').classList.remove('hidden');
+                
+                if (cropper) cropper.destroy();
+                cropper = new Cropper(document.getElementById('cropImage'), {
+                    aspectRatio: 1,
+                    viewMode: 1,
+                    autoCropArea: 1
+                });
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function cancelCrop() {
+            if (cropper) {
+                cropper.destroy();
+                cropper = null;
+            }
+            document.getElementById('formSection').classList.remove('hidden');
+            document.getElementById('cropperSection').classList.add('hidden');
+        }
+
+        function performCrop() {
+            if (cropper) {
+                const canvas = cropper.getCroppedCanvas({ width: 300, height: 300 });
+                photoData.cropped = canvas.toDataURL();
+                document.getElementById('photoPreview').innerHTML = `<img src="${photoData.cropped}" style="width: 100%; height: 100%; border-radius: 9999px; object-fit: cover;">`;
+                document.getElementById('photoButtonText').textContent = 'Изменить фото';
+                cancelCrop();
+            }
+        }
+
+        // Workbook handling
+        document.getElementById('workbookInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            photoData.workbook = 'dummy_workbook_data';
+            document.getElementById('workbookIcon').style.backgroundColor = '#D1FAE5';
+            document.getElementById('workbookIcon').style.color = '#047857';
+            document.getElementById('workbookStatus').textContent = 'Анкета загружена';
+            document.getElementById('workbookButtonText').textContent = 'Заменить';
+            UI.showToast('Документ прикреплен', 'success');
+            lucide.createIcons();
+        });
+
+        // Form submit
+        document.getElementById('playerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const fullName = document.getElementById('playerName').value.trim();
+            const birthDate = document.getElementById('playerBirthDate').value;
+            const employmentDate = document.getElementById('playerEmploymentDate').value;
+            
+            if (!fullName || !birthDate) {
+                UI.showToast('ФИО и Дата рождения обязательны', 'error');
+                return;
+            }
+            
+            const payload = {
+                teamId,
+                fullName,
+                birthDate,
+                employmentDate: employmentDate || undefined,
+                photoOriginalDataUrl: photoData.original,
+                photoCroppedDataUrl: photoData.cropped,
+                workbookDataUrl: photoData.workbook
+            };
+            
+            let result;
+            if (currentPlayer) {
+                result = storage.updatePlayer(currentPlayer.id, payload);
+            } else {
+                result = storage.createPlayer(payload);
+            }
+            
+            if (result.success) {
+                UI.showToast(currentPlayer ? 'Игрок обновлен' : 'Игрок добавлен', 'success');
+                closePlayerModal();
+                loadPlayers();
+            } else {
+                UI.showToast(result.message || 'Ошибка сохранения', 'error');
+            }
+        });
+
+        function handleLogout() {
+            auth.logout();
+        }
+
+        // Initialize
+        lucide.createIcons();
+        loadPlayers();
+    </script>
+</body>
+</html>
+

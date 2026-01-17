@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Политика конфиденциальности - RosterMaster</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+    <div style="min-height: 100vh; padding: 1.5rem;">
+        <div style="max-width: 48rem; margin: 0 auto;">
+            
+            <!-- Back Button -->
+            <button onclick="window.history.back()" class="btn btn-ghost" style="margin-bottom: 1rem;">
+                <i data-lucide="arrow-left" style="width: 1rem; height: 1rem;"></i>
+                Назад
+            </button>
+
+            <!-- Content Card -->
+            <div class="card card-padding" style="padding: 2rem;">
+                <h1 style="font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; color: #0F172A;">
+                    Политика обработки персональных данных
+                </h1>
+
+                <div style="color: #475569; line-height: 1.8;">
+                    <p style="margin-bottom: 1rem;">
+                        Данное приложение обрабатывает персональные данные (ФИО, Дата рождения, Фотографии) 
+                        исключительно в целях управления заявками спортивных команд и печати аккредитаций.
+                    </p>
+
+                    <h3 style="font-size: 1.125rem; font-weight: 700; color: #0F172A; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+                        1. Сбор данных
+                    </h3>
+                    <p style="margin-bottom: 1rem;">
+                        Мы собираем данные, предоставленные менеджерами команд. Эти данные хранятся локально 
+                        в браузере (LocalStorage) для демонстрационных целей.
+                    </p>
+
+                    <h3 style="font-size: 1.125rem; font-weight: 700; color: #0F172A; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+                        2. Использование данных
+                    </h3>
+                    <p style="margin-bottom: 1rem;">
+                        Данные используются для формирования списков, экспорта в CSV и печати физических бейджей.
+                    </p>
+
+                    <h3 style="font-size: 1.125rem; font-weight: 700; color: #0F172A; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+                        3. Права пользователя
+                    </h3>
+                    <p style="margin-bottom: 1rem;">
+                        Менеджеры команд могут удалить данные игроков в любое время, что приведет к их 
+                        безвозвратному удалению из локального хранилища браузера.
+                    </p>
+
+                    <h3 style="font-size: 1.125rem; font-weight: 700; color: #0F172A; margin-top: 1.5rem; margin-bottom: 0.5rem;">
+                        4. Безопасность
+                    </h3>
+                    <p style="margin-bottom: 1rem;">
+                        Данное приложение использует LocalStorage браузера. Доступ к данным имеют только 
+                        авторизованные пользователи через систему логин/пароль.
+                    </p>
+
+                    <div style="margin-top: 2rem; padding: 1rem; background-color: #EEF2FF; border-radius: 0.75rem; border: 1px solid #C7D2FE;">
+                        <p style="color: #4338CA; font-size: 0.875rem; margin: 0;">
+                            <strong>Примечание:</strong> Это демонстрационная версия приложения. 
+                            В production-версии данные должны храниться на защищенном сервере с 
+                            соблюдением всех требований ФЗ-152 "О персональных данных".
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div style="margin-top: 2rem; text-align: center;">
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
+

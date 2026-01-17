@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RosterMaster - Главная</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body style="background: linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 50%, #F1F5F9 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2rem;">
+    
+    <div style="max-width: 56rem; width: 100%;">
+        <!-- Header -->
+        <div style="text-align: center; margin-bottom: 3rem;">
+            <div style="display: inline-flex; align-items: center; justify-content: center; padding: 1.5rem; background: white; border-radius: 1.5rem; box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.1); margin-bottom: 2rem;">
+                <div style="background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%); padding: 1rem; border-radius: 1rem;">
+                    <i data-lucide="shield-check" style="width: 3rem; height: 3rem; color: white;"></i>
+                </div>
+            </div>
+            <h1 style="font-size: 3rem; font-weight: 900; color: #0F172A; letter-spacing: -0.05em; margin: 0 0 0.5rem 0;">RosterMaster</h1>
+            <p style="font-size: 1.25rem; color: #64748B;">Система управления спортивными заявками</p>
+            <p style="margin-top: 1rem; color: #94A3B8; font-size: 0.875rem;">HTML Version v1.0</p>
+        </div>
+
+        <!-- Cards Grid -->
+        <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.5rem; margin-bottom: 2rem;">
+            <!-- Login Card -->
+            <a href="login.html" class="card card-padding" style="text-decoration: none; display: flex; align-items: center; gap: 1rem; transition: all 0.3s; border: 2px solid #E2E8F0;">
+                <div style="padding: 1rem; background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%); border-radius: 0.75rem;">
+                    <i data-lucide="log-in" style="width: 2rem; height: 2rem; color: white;"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 1.125rem; font-weight: 700; color: #0F172A; margin: 0 0 0.25rem 0;">Вход в систему</h3>
+                    <p style="font-size: 0.875rem; color: #64748B; margin: 0;">Авторизация для команд и админов</p>
+                </div>
+            </a>
+
+            <!-- PDN Card -->
+            <a href="pdn.html" class="card card-padding" style="text-decoration: none; display: flex; align-items: center; gap: 1rem; transition: all 0.3s; border: 2px solid #E2E8F0;">
+                <div style="padding: 1rem; background: linear-gradient(135deg, #64748B 0%, #475569 100%); border-radius: 0.75rem;">
+                    <i data-lucide="shield" style="width: 2rem; height: 2rem; color: white;"></i>
+                </div>
+                <div>
+                    <h3 style="font-size: 1.125rem; font-weight: 700; color: #0F172A; margin: 0 0 0.25rem 0;">Политика ПДн</h3>
+                    <p style="font-size: 0.875rem; color: #64748B; margin: 0;">Обработка персональных данных</p>
+                </div>
+            </a>
+        </div>
+
+        <!-- Info Card -->
+        <div class="card card-padding" style="background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%); border: 2px solid #C7D2FE;">
+            <h3 style="font-size: 1rem; font-weight: 700; color: #4338CA; margin: 0 0 1rem 0; display: flex; align-items: center; gap: 0.5rem;">
+                <i data-lucide="info" style="width: 1.25rem; height: 1.25rem;"></i>
+                Тестовые аккаунты
+            </h3>
+            
+            <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                <div style="background: white; padding: 1rem; border-radius: 0.75rem; border: 1px solid #C7D2FE;">
+                    <div style="font-size: 0.75rem; font-weight: 600; color: #6366F1; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Администратор</div>
+                    <div style="font-family: 'Montserrat', sans-serif; font-size: 0.875rem; color: #1E293B; margin-bottom: 0.25rem;">
+                        <strong>Логин:</strong> admin
+                    </div>
+                    <div style="font-family: 'Montserrat', sans-serif; font-size: 0.875rem; color: #1E293B;">
+                        <strong>Пароль:</strong> 123
+                    </div>
+                </div>
+
+                <div style="background: white; padding: 1rem; border-radius: 0.75rem; border: 1px solid #C7D2FE;">
+                    <div style="font-size: 0.75rem; font-weight: 600; color: #10B981; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">Команды</div>
+                    <div style="font-size: 0.875rem; color: #1E293B; margin-bottom: 0.25rem;">
+                        <strong>red</strong> / <strong>blue</strong>
+                    </div>
+                    <div style="font-family: 'Montserrat', sans-serif; font-size: 0.875rem; color: #1E293B;">
+                        <strong>Пароль:</strong> 123
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div style="margin-top: 2rem;">
+            <h3 style="font-size: 1.25rem; font-weight: 700; color: #0F172A; margin: 0 0 1rem 0; text-align: center;">Возможности системы</h3>
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                <div style="text-align: center; padding: 1rem;">
+                    <div style="display: inline-flex; padding: 0.75rem; background: #EEF2FF; border-radius: 0.75rem; margin-bottom: 0.75rem;">
+                        <i data-lucide="users" style="width: 1.5rem; height: 1.5rem; color: #4F46E5;"></i>
+                    </div>
+                    <div style="font-size: 0.875rem; font-weight: 600; color: #0F172A; margin-bottom: 0.25rem;">Управление игроками</div>
+                    <div style="font-size: 0.75rem; color: #64748B;">База данных команды</div>
+                </div>
+
+                <div style="text-align: center; padding: 1rem;">
+                    <div style="display: inline-flex; padding: 0.75rem; background: #FEF3C7; border-radius: 0.75rem; margin-bottom: 0.75rem;">
+                        <i data-lucide="clipboard-list" style="width: 1.5rem; height: 1.5rem; color: #F59E0B;"></i>
+                    </div>
+                    <div style="font-size: 0.875rem; font-weight: 600; color: #0F172A; margin-bottom: 0.25rem;">Заявки на игры</div>
+                    <div style="font-size: 0.75rem; color: #64748B;">Подтверждение участия</div>
+                </div>
+
+                <div style="text-align: center; padding: 1rem;">
+                    <div style="display: inline-flex; padding: 0.75rem; background: #D1FAE5; border-radius: 0.75rem; margin-bottom: 0.75rem;">
+                        <i data-lucide="printer" style="width: 1.5rem; height: 1.5rem; color: #10B981;"></i>
+                    </div>
+                    <div style="font-size: 0.875rem; font-weight: 600; color: #0F172A; margin-bottom: 0.25rem;">Печать бейджей</div>
+                    <div style="font-size: 0.75rem; color: #64748B;">Аккредитация игроков</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div style="margin-top: 3rem; text-align: center; padding-top: 2rem; border-top: 1px solid #E2E8F0;">
+            <p style="color: #CBD5E1; font-size: 0.75rem; margin: 0;">
+                Чистая HTML версия • Все данные хранятся локально
+            </p>
+        </div>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // Add hover effects
+        document.querySelectorAll('a.card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-4px)';
+                this.style.boxShadow = '0 10px 15px -3px rgba(0,0,0,0.1)';
+                this.style.borderColor = '#4F46E5';
+            });
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+                this.style.boxShadow = '0 1px 3px 0 rgba(0,0,0,0.05)';
+                this.style.borderColor = '#E2E8F0';
+            });
+        });
+    </script>
+</body>
+</html>
+

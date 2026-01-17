@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест отслеживания изменений</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .test-section {
+            background: #f8fafc;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid #e2e8f0;
+        }
+        .test-section h2 {
+            margin-top: 0;
+            color: #0f172a;
+        }
+        button {
+            background: #4f46e5;
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            margin: 0.5rem;
+            font-size: 0.875rem;
+        }
+        button:hover {
+            background: #6366f1;
+        }
+        .result {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 0.5rem;
+            border: 1px solid #e2e8f0;
+            font-family: monospace;
+            font-size: 0.875rem;
+            white-space: pre-wrap;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        .success { color: #10b981; }
+        .error { color: #ef4444; }
+        .info { color: #3b82f6; }
+    </style>
+    <script src="js/app.js"></script>
+</head>
+<body>
+    <h1>🧪 Тест отслеживания изменений в заявке</h1>
+    
+    <div class="test-section">
+        <h2>1. Инициализация тестовых данных</h2>
+        <button onclick="initTestData()">Создать тестовую команду и игроков</button>
+        <div id="initResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. Симуляция изменений от команды</h2>
+        <button onclick="addPlayerToRoster()">Добавить игрока в заявку (новый)</button>
+        <button onclick="updatePlayerName()">Изменить ФИО игрока в заявке</button>
+        <button onclick="updatePlayerBirthDate()">Изменить дату рождения</button>
+        <button onclick="updatePlayerPhoto()">Изменить фото игрока</button>
+        <div id="changesResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Проверка изменений как администратор</h2>
+        <button onclick="checkChangesAsAdmin()">Проверить изменения (admin)</button>
+        <button onclick="markAsSeen()">Отметить как просмотренное</button>
+        <button onclick="checkChangesAfterSeen()">Проверить после просмотра</button>
+        <div id="adminResult" class="result"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. Просмотр данных в консоли</h2>
+        <button onclick="showStorageData()">Показать данные storage</button>
+        <div id="storageResult" class="result"></div>
+    </div>
+
+    <script>
+        const TEST_TEAM_ID = 'test_team_1';
+        const TEST_ADMIN_ID = 'admin';
+        let testPlayerId = null;
+
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : 'info';
+            element.innerHTML += `<span class="${className}">[${new Date().toLocaleTimeString()}] ${message}</span>\n`;
+            element.scrollTop = element.scrollHeight;
+        }
+
+        function clearLog(elementId) {
+            document.getElementById(elementId).innerHTML = '';
+        }
+
+        function initTestData() {
+            clearLog('initResult');
+            log('initResult', 'Инициализация тестовых данных...', 'info');
+            
+            try {
+                // Создаем тестовую команду
+                const team = storage.getTeam(TEST_TEAM_ID);
+                if (!team) {
+                    storage.createTeam({
+                        id: TEST_TEAM_ID,
+                        name: 'Тестовая команда',
+                        login: 'test',
+                        password: '123',
+                        isActive: true
+                    });
+                    log('initResult', '✓ Команда создана', 'success');
+                } else {
+                    log('initResult', '✓ Команда уже существует', 'info');
+                }
+
+                // Создаем тестового игрока
+                const result = storage.createPlayer({
+                    teamId: TEST_TEAM_ID,
+                    fullName: 'Тестовый Игрок',
+                    birthDate: '1990-01-01'
+                });
+                
+                if (result.success) {
+                    // Находим созданного игрока
+                    const players = storage.getPlayers(TEST_TEAM_ID);
+                    testPlayerId = players[players.length - 1].id;
+                    log('initResult', `✓ Игрок создан (ID: ${testPlayerId})`, 'success');
+                    log('initResult', 'Готово к тестированию!', 'success');
+                } else {
+                    log('initResult', `✗ Ошибка: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                log('initResult', `✗ Ошибка: ${error.message}`, 'error');
+            }
+        }
+
+        function addPlayerToRoster() {
+            clearLog('changesResult');
+            log('changesResult', 'Добавление игрока в заявку...', 'info');
+            
+            try {
+                if (!testPlayerId) {
+                    const players = storage.getPlayers(TEST_TEAM_ID);
+                    if (players.length > 0) {
+                        testPlayerId = players[0].id;
+                    } else {
+                        log('changesResult', '✗ Сначала создайте игрока', 'error');
+                        return;
+                    }
+                }
+
+                storage.addToRoster(TEST_TEAM_ID, testPlayerId);
+                log('changesResult', '✓ Игрок добавлен в заявку', 'success');
+                log('changesResult', '✓ Флаг isNew установлен', 'success');
+                
+                const items = storage.getRosterItems(TEST_TEAM_ID);
+                const item = items.find(i => i.playerId === testPlayerId);
+                if (item) {
+                    log('changesResult', `✓ isNew: ${item.isNew}`, 'info');
+                    log('changesResult', `✓ createdAt: ${new Date(item.createdAt).toLocaleString()}`, 'info');
+                }
+            } catch (error) {
+                log('changesResult', `✗ Ошибка: ${error.message}`, 'error');
+            }
+        }
+
+        function updatePlayerName() {
+            clearLog('changesResult');
+            log('changesResult', 'Изменение ФИО игрока...', 'info');
+            
+            try {
+                if (!testPlayerId) {
+                    log('changesResult', '✗ Сначала создайте игрока', 'error');
+                    return;
+                }
+
+                const player = storage.getPlayers(TEST_TEAM_ID).find(p => p.id === testPlayerId);
+                if (!player) {
+                    log('changesResult', '✗ Игрок не найден', 'error');
+                    return;
+                }
+
+                const newName = player.fullName + ' (изменено)';
+                const result = storage.updatePlayer(testPlayerId, { fullName: newName });
+                
+                if (result.success) {
+                    log('changesResult', `✓ ФИО изменено: "${newName}"`, 'success');
+                    
+                    const items = storage.getRosterItems(TEST_TEAM_ID);
+                    const item = items.find(i => i.playerId === testPlayerId);
+                    if (item && item.fieldChanges && item.fieldChanges.fullName) {
+                        log('changesResult', `✓ Изменение зафиксировано: ${new Date(item.fieldChanges.fullName).toLocaleString()}`, 'success');
+                    }
+                } else {
+                    log('changesResult', `✗ Ошибка: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                log('changesResult', `✗ Ошибка: ${error.message}`, 'error');
+            }
+        }
+
+        function updatePlayerBirthDate() {
+            clearLog('changesResult');
+            log('changesResult', 'Изменение даты рождения...', 'info');
+            
+            try {
+                if (!testPlayerId) {
+                    log('changesResult', '✗ Сначала создайте игрока', 'error');
+                    return;
+                }
+
+                const result = storage.updatePlayer(testPlayerId, { birthDate: '1995-05-15' });
+                
+                if (result.success) {
+                    log('changesResult', '✓ Дата рождения изменена', 'success');
+                    
+                    const items = storage.getRosterItems(TEST_TEAM_ID);
+                    const item = items.find(i => i.playerId === testPlayerId);
+                    if (item && item.fieldChanges && item.fieldChanges.birthDate) {
+                        log('changesResult', `✓ Изменение зафиксировано: ${new Date(item.fieldChanges.birthDate).toLocaleString()}`, 'success');
+                    }
+                } else {
+                    log('changesResult', `✗ Ошибка: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                log('changesResult', `✗ Ошибка: ${error.message}`, 'error');
+            }
+        }
+
+        function updatePlayerPhoto() {
+            clearLog('changesResult');
+            log('changesResult', 'Изменение фото игрока...', 'info');
+            
+            try {
+                if (!testPlayerId) {
+                    log('changesResult', '✗ Сначала создайте игрока', 'error');
+                    return;
+                }
+
+                const result = storage.updatePlayer(testPlayerId, { photoCroppedDataUrl: 'data:image/test' });
+                
+                if (result.success) {
+                    log('changesResult', '✓ Фото изменено', 'success');
+                    
+                    const items = storage.getRosterItems(TEST_TEAM_ID);
+                    const item = items.find(i => i.playerId === testPlayerId);
+                    if (item && item.fieldChanges && item.fieldChanges.photoCroppedDataUrl) {
+                        log('changesResult', `✓ Изменение зафиксировано: ${new Date(item.fieldChanges.photoCroppedDataUrl).toLocaleString()}`, 'success');
+                    }
+                } else {
+                    log('changesResult', `✗ Ошибка: ${result.message}`, 'error');
+                }
+            } catch (error) {
+                log('changesResult', `✗ Ошибка: ${error.message}`, 'error');
+            }
+        }
+
+        function checkChangesAsAdmin() {
+            clearLog('adminResult');
+            log('adminResult', 'Проверка изменений как администратор...', 'info');
+            
+            try {
+                const items = storage.getRosterItems(TEST_TEAM_ID, TEST_ADMIN_ID);
+                const seen = storage.getAdminSeen(TEST_ADMIN_ID, TEST_TEAM_ID);
+                const lastSeenAt = seen ? seen.lastSeenRosterAt : 0;
+                
+                log('adminResult', `Последний просмотр: ${lastSeenAt ? new Date(lastSeenAt).toLocaleString() : 'никогда'}`, 'info');
+                log('adminResult', `Всего игроков в заявке: ${items.length}`, 'info');
+                
+                items.forEach((item, index) => {
+                    log('adminResult', `\n--- Игрок ${index + 1}: ${item.player.fullName} ---`, 'info');
+                    
+                    if (item.changes && item.changes.hasChanges) {
+                        log('adminResult', '  ✓ ЕСТЬ ИЗМЕНЕНИЯ!', 'success');
+                        if (item.changes.isNew) {
+                            log('adminResult', '  • Новый игрок', 'success');
+                        }
+                        if (item.changes.changedFields.length > 0) {
+                            log('adminResult', `  • Измененные поля: ${item.changes.changedFields.join(', ')}`, 'success');
+                        }
+                    } else {
+                        log('adminResult', '  - Изменений нет', 'info');
+                    }
+                });
+            } catch (error) {
+                log('adminResult', `✗ Ошибка: ${error.message}`, 'error');
+            }
+        }
+
+        function markAsSeen() {
+            clearLog('adminResult');
+            log('adminResult', 'Отмечаем заявку как просмотренную...', 'info');
+            
+            try {
+                storage.markTeamSeen(TEST_ADMIN_ID, TEST_TEAM_ID);
+                log('adminResult', '✓ Заявка отмечена как просмотренная', 'success');
+                
+                const seen = storage.getAdminSeen(TEST_ADMIN_ID, TEST_TEAM_ID);
+                log('adminResult', `Время просмотра: ${new Date(seen.lastSeenRosterAt).toLocaleString()}`, 'info');
+            } catch (error) {
+                log('adminResult', `✗ Ошибка: ${error.message}`, 'error');
+            }
+        }
+
+        function checkChangesAfterSeen() {
+            clearLog('adminResult');
+            log('adminResult', 'Проверка изменений после просмотра...', 'info');
+            
+            try {
+                const items = storage.getRosterItems(TEST_TEAM_ID, TEST_ADMIN_ID);
+                let hasChanges = false;
+                
+                items.forEach((item, index) => {
+                    if (item.changes && item.changes.hasChanges) {
+                        hasChanges = true;
+                        log('adminResult', `✗ Игрок ${index + 1} все еще показывает изменения (не должно быть!)`, 'error');
+                    }
+                });
+                
+                if (!hasChanges) {
+                    log('adminResult', '✓ Все изменения скрыты после просмотра', 'success');
+                }
+            } catch (error) {
+                log('adminResult', `✗ Ошибка: ${error.message}`, 'error');
+            }
+        }
+
+        function showStorageData() {
+            clearLog('storageResult');
+            log('storageResult', 'Данные storage:', 'info');
+            
+            try {
+                const db = storage.getDB();
+                const team = db.teams.find(t => t.id === TEST_TEAM_ID);
+                const roster = db.rosters.find(r => r.teamId === TEST_TEAM_ID);
+                const rosterItems = roster ? db.rosterItems.filter(ri => ri.rosterId === roster.id) : [];
+                const seen = storage.getAdminSeen(TEST_ADMIN_ID, TEST_TEAM_ID);
+                
+                log('storageResult', '\n=== Команда ===', 'info');
+                log('storageResult', JSON.stringify(team, null, 2), 'info');
+                
+                log('storageResult', '\n=== Roster Items ===', 'info');
+                rosterItems.forEach(item => {
+                    log('storageResult', JSON.stringify({
+                        id: item.id,
+                        playerId: item.playerId,
+                        isNew: item.isNew,
+                        fieldChanges: item.fieldChanges,
+                        createdAt: new Date(item.createdAt).toLocaleString(),
+                        updatedAt: new Date(item.updatedAt).toLocaleString()
+                    }, null, 2), 'info');
+                });
+                
+                log('storageResult', '\n=== Admin Seen ===', 'info');
+                log('storageResult', JSON.stringify(seen, null, 2), 'info');
+            } catch (error) {
+                log('storageResult', `✗ Ошибка: ${error.message}`, 'error');
+            }
+        }
+
+        // Автоматически инициализируем при загрузке
+        window.addEventListener('load', () => {
+            log('initResult', 'Готов к тестированию. Нажмите кнопку для инициализации данных.', 'info');
+        });
+    </script>
+</body>
+</html>

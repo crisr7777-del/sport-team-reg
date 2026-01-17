@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RosterMaster - Вход в систему</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body style="background: linear-gradient(135deg, #EEF2FF 0%, #FFFFFF 50%, #F1F5F9 100%);">
+    
+    <div style="min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 1rem;">
+        <div style="max-width: 28rem; width: 100%;">
+            
+            <!-- Logo & Title -->
+            <div class="text-center" style="margin-bottom: 2rem;">
+                <div style="display: inline-flex; align-items: center; justify-content: center; padding: 1rem; background: white; border-radius: 1rem; box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.1), 0 10px 10px -5px rgba(99, 102, 241, 0.04); margin-bottom: 1.5rem;">
+                    <img src="img/logo-f.svg" alt="Logo" style="width: 3.5rem; height: 3.5rem;">
+                </div>
+                <p style="margin-top: 0.75rem; color: #64748B; font-size: 1rem;">Система управления спортивными заявками</p>
+            </div>
+
+            <!-- Login Form Card -->
+            <div class="card card-padding" style="box-shadow: 0 20px 25px -5px rgba(99, 102, 241, 0.1), 0 10px 10px -5px rgba(99, 102, 241, 0.04); border: none;">
+                <form id="loginForm" class="space-y-6" style="padding-top: 0.5rem;">
+                    <div class="input-group">
+                        <label class="input-label">Логин</label>
+                        <input 
+                            type="text" 
+                            id="login" 
+                            class="input-field" 
+                            placeholder="Введите ваш логин"
+                            required
+                            autocomplete="username"
+                        >
+                    </div>
+
+                    <div class="input-group">
+                        <label class="input-label">Пароль</label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            class="input-field" 
+                            placeholder="••••••"
+                            required
+                            autocomplete="current-password"
+                        >
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-full" style="padding: 0.75rem 1.25rem; font-size: 1rem; box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);">
+                        Войти в систему
+                    </button>
+                </form>
+
+                <div style="margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid #F1F5F9; text-align: center;">
+                    <p style="font-size: 0.75rem; color: #94A3B8;">
+                        Авторизуясь, вы принимаете 
+                        <a href="pdn.html" style="color: #4F46E5; font-weight: 500; text-decoration: none; transition: all 0.2s;">
+                            Политику конфиденциальности
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div style="margin-top: 2rem; text-align: center;">
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Handle login form
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+
+            const login = document.getElementById('login').value.trim();
+            const password = document.getElementById('password').value;
+
+            if (!login || !password) {
+                UI.showToast('Заполните все поля', 'error');
+                return;
+            }
+
+            // Check Admin
+            const admin = storage.findAdmin(login);
+            if (admin && admin.password === password) {
+                if (!admin.isActive) {
+                    UI.showToast('Аккаунт отключен', 'error');
+                    return;
+                }
+                auth.login({ role: Role.ADMIN, userId: admin.login });
+                window.location.href = 'admin-teams.html';
+                return;
+            }
+
+            // Check Team
+            const team = storage.findTeamUser(login);
+            if (team && team.password === password) {
+                if (!team.isActive) {
+                    UI.showToast('Аккаунт команды отключен', 'error');
+                    return;
+                }
+                auth.login({ role: Role.TEAM, userId: team.login, teamId: team.id });
+                window.location.href = 'team-players.html';
+                return;
+            }
+
+            UI.showToast('Неверный логин или пароль', 'error');
+        });
+
+        // Check if already logged in
+        const session = auth.getSession();
+        if (session) {
+            window.location.href = session.role === Role.ADMIN ? 'admin-teams.html' : 'team-players.html';
+        }
+    </script>
+</body>
+</html>
+

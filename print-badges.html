@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="pageTitle">Печать бейджей</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            background: white;
+            margin: 0;
+            padding: 2rem;
+        }
+
+        .print-page {
+            background: white;
+            min-height: 100vh;
+        }
+
+        .no-print {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background-color: #0F172A;
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 50;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        .badge-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin: 0 auto;
+            max-width: 210mm;
+            padding-top: 4rem;
+        }
+
+        .badge-card {
+            width: 90mm;
+            height: 60mm;
+            border: 1px solid #E2E8F0;
+            border-radius: 0.75rem;
+            background: white;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            page-break-inside: avoid;
+        }
+
+        .badge-watermark {
+            position: absolute;
+            left: 10px;
+            top: -100px;
+            right: -100%;
+            bottom: -100%;
+            width: calc(300% - 0.75rem);
+            height: 300%;
+            pointer-events: none;
+            z-index: 0;
+            background-image: url('img/logo-w.png');
+            background-repeat: repeat;
+            background-size: calc(3rem + 60px) calc(3rem + 60px);
+            background-position: 30px 30px;
+            opacity: 0.05;
+            filter: grayscale(100%) brightness(0.5);
+            transform: rotate(45deg);
+            transform-origin: center center;
+        }
+
+        .badge-stripe {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 0.75rem;
+            background-color: #4F46E5;
+        }
+
+        .badge-content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            width: 100%;
+            padding-left: 2rem;
+            padding-right: 1rem;
+            gap: 1rem;
+        }
+
+        .badge-photo {
+            width: 5rem;
+            height: 5rem;
+            border-radius: 9999px;
+            object-fit: cover;
+            border: 4px solid #F8FAFC;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1);
+            flex-shrink: 0;
+        }
+
+        .badge-info {
+            text-align: left;
+            flex: 1;
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid rgba(224, 242, 254, 1);
+            border-radius: 10px;
+        }
+
+        .badge-team {
+            font-size: 0.625rem;
+            font-weight: 700;
+            color: #94A3B8;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            margin-bottom: 0.25rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .badge-name {
+            font-size: 1.125rem;
+            font-weight: 700;
+            color: #0F172A;
+            line-height: 1.2;
+            margin-bottom: 0.25rem;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .badge-birth {
+            color: #64748B;
+            font-weight: 500;
+            font-size: 0.875rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .badge-role {
+            display: inline-block;
+            padding: 0.125rem 0.5rem;
+            background-color: #EEF2FF;
+            color: #4F46E5;
+            font-size: 0.625rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-radius: 0.25rem;
+        }
+
+        /* Print Styles */
+        @media print {
+            @page {
+                size: A4;
+                margin: 10mm;
+            }
+
+            body {
+                background: white;
+                print-color-adjust: exact;
+                -webkit-print-color-adjust: exact;
+                padding: 0;
+                margin: 0;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+
+            .badge-grid {
+                padding-top: 0;
+                gap: 10px;
+            }
+
+            .badge-card {
+                box-shadow: none;
+                border: 1px dashed #ccc;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Screen-only toolbar -->
+    <div class="no-print">
+        <div>
+            <span style="font-weight: 700;">Предпросмотр печати</span> 
+            <span style="opacity: 0.5; margin: 0 0.5rem;">|</span> 
+            <span id="badgeCount" style="opacity: 0.8;">0 шт.</span>
+            <span style="opacity: 0.5; margin: 0 0.5rem;">|</span> 
+            <span id="teamName" style="font-size: 0.875rem; font-weight: 500; opacity: 0.7;"></span>
+        </div>
+        <button onclick="window.print()" style="background-color: #4F46E5; color: white; padding: 0.5rem 1.5rem; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 700; border: none; cursor: pointer; box-shadow: 0 10px 15px -3px rgba(79,70,229,0.2); transition: all 0.2s;">
+            Печать
+        </button>
+    </div>
+
+    <!-- Badge Grid -->
+    <div class="badge-grid" id="badgeGrid">
+        <!-- Populated by JS -->
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        const urlParams = new URLSearchParams(window.location.search);
+        const teamId = urlParams.get('teamId');
+        const playerId = urlParams.get('playerId');
+        const mode = urlParams.get('mode');
+
+        if (!teamId) {
+            document.body.innerHTML = `
+                <div style="display: flex; align-items: center; justify-content: center; min-height: 100vh; text-align: center; color: #64748B;">
+                    <div>
+                        <h2 style="font-size: 1.5rem; font-weight: 700; color: #0F172A; margin-bottom: 0.5rem;">Ошибка</h2>
+                        <p>Не указан ID команды</p>
+                    </div>
+                </div>
+            `;
+            throw new Error('No teamId');
+        }
+
+        // Get team info
+        const team = storage.getTeam(teamId);
+        if (team) {
+            document.getElementById('teamName').textContent = team.name;
+        }
+
+        // Get roster items
+        let items = storage.getRosterItems(teamId);
+
+        // Filter based on parameters
+        if (playerId) {
+            items = items.filter(i => i.player.id === playerId);
+        } else if (mode === 'confirmed') {
+            items = items.filter(i => i.isConfirmed);
+        }
+
+        // Update count
+        document.getElementById('badgeCount').textContent = `${items.length} шт.`;
+
+        // Update page title
+        if (items.length === 1 && team) {
+            document.getElementById('pageTitle').textContent = `${team.name} - ${items[0].player.fullName}`;
+        } else if (team) {
+            document.getElementById('pageTitle').textContent = `${team.name} - Печать бейджей`;
+        }
+
+        // Render badges
+        const grid = document.getElementById('badgeGrid');
+
+        if (items.length === 0) {
+            grid.innerHTML = `
+                <div style="grid-column: 1 / -1; text-align: center; padding: 4rem; color: #64748B;">
+                    <p>Нет данных для печати</p>
+                </div>
+            `;
+        } else {
+            grid.innerHTML = items.map(item => `
+                <div class="badge-card">
+                    <div class="badge-watermark"></div>
+                    <div class="badge-stripe"></div>
+                    <div class="badge-content">
+                        <img src="${item.player.photoCroppedDataUrl || ''}" class="badge-photo" alt="${item.player.fullName}">
+                        <div class="badge-info">
+                            <div class="badge-team">${team?.name || 'Команда'}</div>
+                            <h2 class="badge-name">${item.player.fullName}</h2>
+                            <p class="badge-birth">${item.player.birthDate}</p>
+                            ${item.player.employmentDate ? `<p class="badge-birth" style="margin-bottom: 0.25rem;">Трудоустройство: ${item.player.employmentDate}</p>` : ''}
+                            <div class="badge-role">Игрок</div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Auto-print option (commented out for safety)
+        // setTimeout(() => {
+        //     window.print();
+        // }, 1000);
+    </script>
+</body>
+</html>
+

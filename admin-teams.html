@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Команды - RosterMaster</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <style>
+        .action-btn {
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .action-btn i,
+        .action-btn svg {
+            transition: stroke 0.2s ease, fill 0.2s ease;
+            position: relative;
+            z-index: 1;
+        }
+        .action-btn-bordered {
+            position: relative;
+        }
+        .action-btn-bordered::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            background-color: transparent;
+            transition: background-color 0.2s ease;
+            z-index: 0;
+        }
+        .action-btn-bordered:hover {
+            background-color: white !important;
+            border-color: #CBD5E1 !important;
+            transform: translateY(-1px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        .action-btn-bordered:hover::before {
+            background-color: transparent !important;
+        }
+        .action-btn-bordered:hover svg,
+        .action-btn-bordered:hover svg path,
+        .action-btn-bordered:hover svg line,
+        .action-btn-bordered:hover svg circle,
+        .action-btn-bordered:hover svg polyline {
+            stroke: #475569 !important;
+        }
+        .action-btn-transparent {
+            position: relative;
+        }
+        .action-btn-transparent::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 2rem;
+            height: 2rem;
+            border-radius: 50%;
+            background-color: transparent;
+            transition: background-color 0.2s ease;
+            z-index: 0;
+        }
+        .action-btn-transparent:hover::before {
+            background-color: rgba(71, 85, 105, 0.1);
+        }
+        .action-btn-transparent:hover svg,
+        .action-btn-transparent:hover svg path,
+        .action-btn-transparent:hover svg line,
+        .action-btn-transparent:hover svg circle,
+        .action-btn-transparent:hover svg polyline {
+            stroke: #475569 !important;
+        }
+        .action-btn-power:hover::before {
+            background-color: rgba(71, 85, 105, 0.1);
+        }
+        .action-btn-power[style*="#10B981"]:hover::before {
+            background-color: rgba(16, 185, 129, 0.1);
+        }
+        .action-btn-power[style*="#EF4444"]:hover::before {
+            background-color: rgba(239, 68, 68, 0.1);
+        }
+        .action-btn-power:hover svg,
+        .action-btn-power:hover svg path,
+        .action-btn-power:hover svg line,
+        .action-btn-power:hover svg circle,
+        .action-btn-power:hover svg polyline {
+            stroke: currentColor !important;
+        }
+        .action-btn-lock:hover::before {
+            background-color: rgba(15, 23, 42, 0.1);
+        }
+        .action-btn-lock:hover svg,
+        .action-btn-lock:hover svg path,
+        .action-btn-lock:hover svg line,
+        .action-btn-lock:hover svg circle,
+        .action-btn-lock:hover svg polyline {
+            stroke: #0F172A !important;
+        }
+        .action-btn-danger:hover {
+            background-color: #FEF2F2 !important;
+        }
+        .action-btn-danger:hover svg,
+        .action-btn-danger:hover svg path,
+        .action-btn-danger:hover svg line,
+        .action-btn-danger:hover svg circle,
+        .action-btn-danger:hover svg polyline {
+            stroke: #DC2626 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <!-- Header -->
+        <div class="sidebar-header">
+            <div class="sidebar-logo">
+                <img src="img/logo-g.svg" alt="Logo" style="height: 2rem;">
+            </div>
+        </div>
+
+        <!-- User Info -->
+        <div class="sidebar-user">
+            <div class="sidebar-user-card">
+                <div class="sidebar-user-avatar" id="userAvatar">A</div>
+                <div class="sidebar-user-info">
+                    <div class="sidebar-user-role">Администратор</div>
+                    <div class="sidebar-user-id" id="userId">admin</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="sidebar-nav">
+            <div class="sidebar-nav-title">Меню</div>
+            <a href="admin-tournaments.html" class="sidebar-nav-link">
+                <i data-lucide="trophy" class="sidebar-nav-icon"></i>
+                Турниры
+            </a>
+            <a href="admin-teams.html" class="sidebar-nav-link active">
+                <i data-lucide="layout-dashboard" class="sidebar-nav-icon"></i>
+                Команды
+            </a>
+            <a href="photo-requirements.html" class="sidebar-nav-link">
+                <i data-lucide="camera" class="sidebar-nav-icon"></i>
+                Требования к фото
+            </a>
+            <a href="pdn.html" class="sidebar-nav-link">
+                <i data-lucide="shield" class="sidebar-nav-icon"></i>
+                Политика ПДн
+            </a>
+        </nav>
+
+        <!-- Footer -->
+        <div class="sidebar-footer">
+            <button onclick="handleLogout()" class="sidebar-nav-link" style="color: #FCA5A5; width: 100%; border: none; background: none; cursor: pointer;">
+                <i data-lucide="log-out" class="sidebar-nav-icon"></i>
+                Выйти
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="content-container">
+            
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div>
+                    <h1 style="font-size: 1.875rem; font-weight: 800; color: #0F172A; letter-spacing: -0.025em; margin: 0;">Команды</h1>
+                    <p style="color: #64748B; margin-top: 0.25rem;">Управление доступом и мониторинг заявок</p>
+                </div>
+                <button onclick="openCreateModal()" class="btn btn-primary" style="box-shadow: 0 10px 15px -3px rgba(79, 70, 229, 0.3);">
+                    <i data-lucide="plus" style="width: 1rem; height: 1rem;"></i>
+                    Создать команду
+                </button>
+            </div>
+
+            <!-- Search & Table Card -->
+            <div class="card card-no-padding">
+                <!-- Search Bar -->
+                <div style="padding: 1rem; border-bottom: 1px solid #F1F5F9; background-color: rgba(248, 250, 252, 0.5);">
+                    <div style="position: relative; max-width: 28rem;">
+                        <i data-lucide="search" style="position: absolute; left: 0.75rem; top: 0.625rem; width: 1.25rem; height: 1.25rem; color: #94A3B8;"></i>
+                        <input 
+                            type="text" 
+                            id="searchInput"
+                            placeholder="Найти команду по названию..."
+                            class="input-field"
+                            style="padding-left: 2.5rem; margin: 0;"
+                            oninput="filterTeams()"
+                        >
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div style="overflow-x: auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Команда / Логин</th>
+                                <th>Статус</th>
+                                <th>Состояние заявки</th>
+                                <th style="text-align: right;">Управление</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teamsTableBody">
+                            <!-- Will be populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- Create Team Modal -->
+    <div id="createModal" class="modal-overlay" onclick="if(event.target === this) closeCreateModal()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Регистрация команды</h3>
+                <button class="modal-close" onclick="closeCreateModal()">
+                    <i data-lucide="x" style="width: 1.25rem; height: 1.25rem;"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="createForm" class="space-y-4">
+                    <!-- Logo Section -->
+                    <div class="input-group">
+                        <label class="input-label">Логотип команды</label>
+                        <div id="createFormSection">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div id="createLogoPreview" style="width: 5rem; height: 5rem; border-radius: 0.75rem; background-color: #EEF2FF; border: 2px dashed #C7D2FE; display: flex; align-items: center; justify-content: center; color: #4F46E5; flex-shrink: 0;">
+                                    <i data-lucide="image" style="width: 2rem; height: 2rem;"></i>
+                                </div>
+                                <div style="flex: 1;">
+                                    <label for="createLogoInput" class="btn btn-secondary" style="cursor: pointer; width: 100%; justify-content: center;">
+                                        <i data-lucide="upload" style="width: 1rem; height: 1rem;"></i>
+                                        <span id="createLogoButtonText">Загрузить логотип</span>
+                                    </label>
+                                    <input type="file" id="createLogoInput" accept="image/*" style="display: none;">
+                                </div>
+                            </div>
+                        </div>
+                        <div id="createCropperSection" class="hidden">
+                            <div style="height: 20rem; background-color: #0F172A; border-radius: 0.75rem; overflow: hidden; position: relative;">
+                                <img id="createCropImage" style="max-width: 100%; max-height: 100%;">
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem; margin-top: 1rem;">
+                                <span style="font-size: 0.875rem; color: #64748B;">Выделите область логотипа</span>
+                                <div style="display: flex; gap: 0.75rem;">
+                                    <button type="button" onclick="cancelCreateCrop()" class="btn btn-ghost">Отмена</button>
+                                    <button type="button" onclick="performCreateCrop()" class="btn btn-primary">
+                                        <i data-lucide="crop" style="width: 1rem; height: 1rem;"></i>
+                                        Обрезать
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Название команды</label>
+                        <input type="text" id="teamName" class="input-field" placeholder="Например: ФК Спартак" required>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div class="input-group">
+                            <label class="input-label">Логин</label>
+                            <input type="text" id="teamLogin" class="input-field" placeholder="user_login" required>
+                        </div>
+                        <div class="input-group">
+                            <label class="input-label">Пароль</label>
+                            <input type="text" id="teamPassword" class="input-field" placeholder="******" required>
+                        </div>
+                    </div>
+                    <div style="background-color: #EEF2FF; padding: 1rem; border-radius: 0.75rem; font-size: 0.875rem; color: #4338CA;">
+                        <p style="margin: 0;">Команда сразу получит статус "Активна" и сможет зайти в систему.</p>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #F1F5F9;">
+                        <button type="button" onclick="closeCreateModal()" class="btn btn-ghost">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Создать аккаунт</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Team Modal -->
+    <div id="editModal" class="modal-overlay" onclick="if(event.target === this) closeEditModal()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Редактировать команду</h3>
+                <button class="modal-close" onclick="closeEditModal()">
+                    <i data-lucide="x" style="width: 1.25rem; height: 1.25rem;"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="editForm" class="space-y-4">
+                    <!-- Logo Section -->
+                    <div class="input-group">
+                        <label class="input-label">Логотип команды</label>
+                        <div id="editFormSection">
+                            <div style="display: flex; align-items: center; gap: 1rem;">
+                                <div id="editLogoPreview" style="width: 5rem; height: 5rem; border-radius: 0.75rem; background-color: #EEF2FF; border: 2px dashed #C7D2FE; display: flex; align-items: center; justify-content: center; color: #4F46E5; flex-shrink: 0; overflow: hidden;">
+                                    <i data-lucide="image" style="width: 2rem; height: 2rem;"></i>
+                                </div>
+                                <div style="flex: 1;">
+                                    <label for="editLogoInput" class="btn btn-secondary" style="cursor: pointer; width: 100%; justify-content: center;">
+                                        <i data-lucide="upload" style="width: 1rem; height: 1rem;"></i>
+                                        <span id="editLogoButtonText">Загрузить логотип</span>
+                                    </label>
+                                    <input type="file" id="editLogoInput" accept="image/*" style="display: none;">
+                                </div>
+                            </div>
+                        </div>
+                        <div id="editCropperSection" class="hidden">
+                            <div style="height: 20rem; background-color: #0F172A; border-radius: 0.75rem; overflow: hidden; position: relative;">
+                                <img id="editCropImage" style="max-width: 100%; max-height: 100%;">
+                            </div>
+                            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 0.5rem; margin-top: 1rem;">
+                                <span style="font-size: 0.875rem; color: #64748B;">Выделите область логотипа</span>
+                                <div style="display: flex; gap: 0.75rem;">
+                                    <button type="button" onclick="cancelEditCrop()" class="btn btn-ghost">Отмена</button>
+                                    <button type="button" onclick="performEditCrop()" class="btn btn-primary">
+                                        <i data-lucide="crop" style="width: 1rem; height: 1rem;"></i>
+                                        Обрезать
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label class="input-label">Название команды</label>
+                        <input type="text" id="editTeamName" class="input-field" placeholder="Например: ФК Спартак" required>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #F1F5F9;">
+                        <button type="button" onclick="closeEditModal()" class="btn btn-ghost">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal -->
+    <div id="resetModal" class="modal-overlay" onclick="if(event.target === this) closeResetModal()">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 class="modal-title">Смена пароля</h3>
+                <button class="modal-close" onclick="closeResetModal()">
+                    <i data-lucide="x" style="width: 1.25rem; height: 1.25rem;"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <form id="resetForm" class="space-y-4">
+                    <p style="color: #475569; font-size: 0.875rem;">
+                        Установите новый пароль для команды <strong id="resetTeamName"></strong>.
+                    </p>
+                    <div class="input-group">
+                        <label class="input-label">Новый пароль</label>
+                        <input type="text" id="newPassword" class="input-field" placeholder="Минимум 3 символа" required>
+                    </div>
+                    <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1rem;">
+                        <button type="button" onclick="closeResetModal()" class="btn btn-ghost">Отмена</button>
+                        <button type="submit" class="btn btn-primary">Сохранить</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Scripts -->
+    <script src="js/app.js"></script>
+    <script>
+        // Auth check
+        const session = auth.requireAuth([Role.ADMIN]);
+        if (!session) {
+            throw new Error('Unauthorized');
+        }
+
+        // Update user info
+        document.getElementById('userId').textContent = session.userId;
+        document.getElementById('userAvatar').textContent = session.userId.charAt(0).toUpperCase();
+
+        let teams = [];
+        let currentEditTeam = null;
+        let currentResetTeam = null;
+        let createCropper = null;
+        let editCropper = null;
+        let createLogoData = '';
+        let editLogoData = '';
+
+        // Load teams
+        function loadTeams() {
+            teams = storage.getTeams();
+            renderTeams(teams);
+        }
+
+        // Render teams table
+        function renderTeams(teamsToRender) {
+            const tbody = document.getElementById('teamsTableBody');
+            tbody.innerHTML = '';
+
+            if (teamsToRender.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 3rem; color: #94A3B8;">
+                            Команды не найдены
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            teamsToRender.forEach(team => {
+                const hasUnseenChanges = checkUnseenChanges(team);
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>
+                        <div style="display: flex; align-items: center;">
+                            <div style="width: 2.5rem; height: 2.5rem; border-radius: 0.5rem; background-color: #EEF2FF; display: flex; align-items: center; justify-content: center; color: #4F46E5; font-weight: 700; margin-right: 1rem; overflow: hidden; flex-shrink: 0;">
+                                ${team.logoDataUrl ? 
+                                    `<img src="${team.logoDataUrl}" style="width: 100%; height: 100%; object-fit: cover;">` : 
+                                    team.name.charAt(0)
+                                }
+                            </div>
+                            <div>
+                                <div style="font-size: 0.875rem; font-weight: 700; color: #0F172A;">${team.name}</div>
+                                <div style="font-size: 0.75rem; color: #94A3B8; font-family: 'Montserrat', sans-serif; margin-top: 0.125rem;">@${team.login}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <span class="badge ${team.isActive ? 'badge-success' : 'badge-neutral'}">
+                            ${team.isActive ? 'Активна' : 'Отключена'}
+                        </span>
+                    </td>
+                    <td>
+                        ${hasUnseenChanges ? `
+                            <span style="display: inline-flex; align-items: center; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; background-color: #EEF2FF; color: #4F46E5; border: 1px solid #C7D2FE;">
+                                <i data-lucide="bell" style="width: 0.75rem; height: 0.75rem; margin-right: 0.375rem;" class="animate-pulse"></i>
+                                Обновлено
+                            </span>
+                        ` : `
+                            <span style="color: #94A3B8; font-size: 0.75rem; display: flex; align-items: center;">
+                                <i data-lucide="check-circle" style="width: 0.75rem; height: 0.75rem; margin-right: 0.375rem;"></i>
+                                Просмотрено
+                            </span>
+                        `}
+                    </td>
+                    <td>
+                        <div style="display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem;">
+                            <button onclick="openEditModal('${team.id}')" class="btn action-btn action-btn-bordered" style="padding: 0.5rem; background: white; border: 1px solid #E2E8F0; color: #64748B;" title="Редактировать команду">
+                                <i data-lucide="edit-2" style="width: 1rem; height: 1rem;"></i>
+                            </button>
+                            <a href="admin-team-players.html?teamId=${team.id}" class="btn action-btn action-btn-bordered" style="padding: 0.5rem; background: white; border: 1px solid #E2E8F0; color: #64748B;" title="Открыть состав">
+                                <i data-lucide="eye" style="width: 1rem; height: 1rem;"></i>
+                            </a>
+                            <a href="admin-team-roster.html?teamId=${team.id}" class="btn action-btn action-btn-bordered" style="padding: 0.5rem; background: white; border: 1px solid #E2E8F0; color: #64748B;" title="Открыть заявку">
+                                <i data-lucide="clipboard-list" style="width: 1rem; height: 1rem;"></i>
+                            </a>
+                            <div style="width: 1px; height: 1rem; background-color: #E2E8F0; margin: 0 0.25rem;"></div>
+                            <button onclick="openResetModal('${team.id}')" class="btn action-btn action-btn-transparent action-btn-lock" style="padding: 0.5rem; background: transparent; border: none; color: #94A3B8;" title="Сброс пароля">
+                                <i data-lucide="lock" style="width: 1rem; height: 1rem;"></i>
+                            </button>
+                            <button onclick="toggleTeamStatus('${team.id}')" class="btn action-btn action-btn-transparent action-btn-power" style="padding: 0.5rem; background: transparent; border: none; color: ${team.isActive ? '#10B981' : '#EF4444'};" title="${team.isActive ? 'Отключить' : 'Включить'}">
+                                <i data-lucide="power" style="width: 1rem; height: 1rem;"></i>
+                            </button>
+                            <button onclick="deleteTeam('${team.id}', '${team.name}')" class="btn action-btn action-btn-transparent action-btn-danger" style="padding: 0.5rem; background: transparent; border: none; color: #94A3B8;" title="Удалить навсегда">
+                                <i data-lucide="trash-2" style="width: 1rem; height: 1rem;"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            lucide.createIcons();
+        }
+
+        // Check unseen changes
+        function checkUnseenChanges(team) {
+            const seen = storage.getAdminSeen(session.userId, team.id);
+            if (!seen) return true;
+            return (team.rosterUpdatedAt || 0) > seen.lastSeenRosterAt;
+        }
+
+        // Filter teams
+        function filterTeams() {
+            const search = document.getElementById('searchInput').value.toLowerCase();
+            const filtered = teams.filter(t => t.name.toLowerCase().includes(search));
+            renderTeams(filtered);
+        }
+
+        // Create modal
+        function openCreateModal() {
+            createLogoData = '';
+            document.getElementById('createLogoPreview').innerHTML = '<i data-lucide="image" style="width: 2rem; height: 2rem;"></i>';
+            document.getElementById('createLogoButtonText').textContent = 'Загрузить логотип';
+            document.getElementById('createFormSection').classList.remove('hidden');
+            document.getElementById('createCropperSection').classList.add('hidden');
+            if (createCropper) {
+                createCropper.destroy();
+                createCropper = null;
+            }
+            document.getElementById('createModal').classList.add('active');
+            lucide.createIcons();
+        }
+
+        function closeCreateModal() {
+            document.getElementById('createModal').classList.remove('active');
+            document.getElementById('createForm').reset();
+            createLogoData = '';
+            if (createCropper) {
+                createCropper.destroy();
+                createCropper = null;
+            }
+        }
+
+        // Edit modal
+        function openEditModal(teamId) {
+            const team = teams.find(t => t.id === teamId);
+            if (!team) return;
+            currentEditTeam = team;
+            document.getElementById('editTeamName').value = team.name;
+            
+            editLogoData = team.logoDataUrl || '';
+            if (team.logoDataUrl) {
+                document.getElementById('editLogoPreview').innerHTML = `<img src="${team.logoDataUrl}" style="width: 100%; height: 100%; object-fit: cover;">`;
+                document.getElementById('editLogoButtonText').textContent = 'Изменить логотип';
+            } else {
+                document.getElementById('editLogoPreview').innerHTML = '<i data-lucide="image" style="width: 2rem; height: 2rem;"></i>';
+                document.getElementById('editLogoButtonText').textContent = 'Загрузить логотип';
+            }
+            document.getElementById('editFormSection').classList.remove('hidden');
+            document.getElementById('editCropperSection').classList.add('hidden');
+            if (editCropper) {
+                editCropper.destroy();
+                editCropper = null;
+            }
+            
+            document.getElementById('editModal').classList.add('active');
+            lucide.createIcons();
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').classList.remove('active');
+            document.getElementById('editForm').reset();
+            editLogoData = '';
+            if (editCropper) {
+                editCropper.destroy();
+                editCropper = null;
+            }
+            currentEditTeam = null;
+        }
+
+        // Reset modal
+        function openResetModal(teamId) {
+            const team = teams.find(t => t.id === teamId);
+            if (!team) return;
+            currentResetTeam = team;
+            document.getElementById('resetTeamName').textContent = team.name;
+            document.getElementById('resetModal').classList.add('active');
+        }
+
+        function closeResetModal() {
+            document.getElementById('resetModal').classList.remove('active');
+            document.getElementById('resetForm').reset();
+            currentResetTeam = null;
+        }
+
+        // Create team
+        document.getElementById('createForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const name = document.getElementById('teamName').value.trim();
+            const login = document.getElementById('teamLogin').value.trim();
+            const password = document.getElementById('teamPassword').value;
+
+            if (!name || !login || !password) {
+                UI.showToast('Все поля обязательны', 'error');
+                return;
+            }
+
+            if (teams.find(t => t.login === login)) {
+                UI.showToast('Логин уже существует', 'error');
+                return;
+            }
+
+            const teamData = { name, login, password, isActive: true };
+            if (createLogoData) {
+                teamData.logoDataUrl = createLogoData;
+            }
+
+            storage.createTeam(teamData);
+            UI.showToast('Команда создана', 'success');
+            closeCreateModal();
+            loadTeams();
+        });
+
+        // Edit team
+        document.getElementById('editForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!currentEditTeam) return;
+
+            const name = document.getElementById('editTeamName').value.trim();
+            if (!name) {
+                UI.showToast('Название команды обязательно', 'error');
+                return;
+            }
+
+            const updates = { name };
+            if (editLogoData !== undefined) {
+                updates.logoDataUrl = editLogoData || null;
+            }
+
+            storage.updateTeam(currentEditTeam.id, updates);
+            UI.showToast('Команда обновлена', 'success');
+            closeEditModal();
+            loadTeams();
+        });
+
+        // Reset password
+        document.getElementById('resetForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            if (!currentResetTeam) return;
+
+            const newPassword = document.getElementById('newPassword').value;
+            if (!newPassword || newPassword.length < 3) {
+                UI.showToast('Пароль должен содержать минимум 3 символа', 'error');
+                return;
+            }
+
+            storage.updateTeam(currentResetTeam.id, { password: newPassword });
+            UI.showToast('Пароль обновлен', 'success');
+            closeResetModal();
+        });
+
+        // Toggle team status
+        async function toggleTeamStatus(teamId) {
+            const team = teams.find(t => t.id === teamId);
+            if (!team) return;
+
+            if (await UI.confirm(`Вы уверены, что хотите ${team.isActive ? 'отключить' : 'включить'} эту команду?`)) {
+                storage.updateTeam(teamId, { isActive: !team.isActive });
+                UI.showToast(`Команда ${team.isActive ? 'отключена' : 'включена'}`, 'success');
+                loadTeams();
+            }
+        }
+
+        // Delete team
+        async function deleteTeam(teamId, teamName) {
+            const confirmMessage = `Вы уверены, что хотите удалить команду "${teamName}"?\n\nВсе игроки и заявка этой команды будут удалены безвозвратно.`;
+            if (await UI.confirm(confirmMessage)) {
+                storage.deleteTeam(teamId);
+                UI.showToast('Команда удалена', 'info');
+                loadTeams();
+            }
+        }
+
+        // Logout
+        function handleLogout() {
+            auth.logout();
+        }
+
+        // Logo upload handlers - Create
+        document.getElementById('createLogoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('createCropImage').src = event.target.result;
+                document.getElementById('createFormSection').classList.add('hidden');
+                document.getElementById('createCropperSection').classList.remove('hidden');
+                
+                if (createCropper) createCropper.destroy();
+                createCropper = new Cropper(document.getElementById('createCropImage'), {
+                    aspectRatio: 1,
+                    viewMode: 1,
+                    autoCropArea: 0.8
+                });
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function cancelCreateCrop() {
+            if (createCropper) {
+                createCropper.destroy();
+                createCropper = null;
+            }
+            document.getElementById('createFormSection').classList.remove('hidden');
+            document.getElementById('createCropperSection').classList.add('hidden');
+            document.getElementById('createLogoInput').value = '';
+        }
+
+        function performCreateCrop() {
+            if (createCropper) {
+                const canvas = createCropper.getCroppedCanvas({ width: 400, height: 400 });
+                createLogoData = canvas.toDataURL();
+                document.getElementById('createLogoPreview').innerHTML = `<img src="${createLogoData}" style="width: 100%; height: 100%; object-fit: cover;">`;
+                document.getElementById('createLogoButtonText').textContent = 'Изменить логотип';
+                cancelCreateCrop();
+                lucide.createIcons();
+            }
+        }
+
+        // Logo upload handlers - Edit
+        document.getElementById('editLogoInput').addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                document.getElementById('editCropImage').src = event.target.result;
+                document.getElementById('editFormSection').classList.add('hidden');
+                document.getElementById('editCropperSection').classList.remove('hidden');
+                
+                if (editCropper) editCropper.destroy();
+                editCropper = new Cropper(document.getElementById('editCropImage'), {
+                    aspectRatio: 1,
+                    viewMode: 1,
+                    autoCropArea: 0.8
+                });
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function cancelEditCrop() {
+            if (editCropper) {
+                editCropper.destroy();
+                editCropper = null;
+            }
+            document.getElementById('editFormSection').classList.remove('hidden');
+            document.getElementById('editCropperSection').classList.add('hidden');
+            document.getElementById('editLogoInput').value = '';
+        }
+
+        function performEditCrop() {
+            if (editCropper) {
+                const canvas = editCropper.getCroppedCanvas({ width: 400, height: 400 });
+                editLogoData = canvas.toDataURL();
+                document.getElementById('editLogoPreview').innerHTML = `<img src="${editLogoData}" style="width: 100%; height: 100%; object-fit: cover;">`;
+                document.getElementById('editLogoButtonText').textContent = 'Изменить логотип';
+                cancelEditCrop();
+                lucide.createIcons();
+            }
+        }
+
+        // Initialize
+        lucide.createIcons();
+        loadTeams();
+    </script>
+</body>
+</html>
+
